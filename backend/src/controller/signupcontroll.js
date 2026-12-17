@@ -1,4 +1,5 @@
-import sendEmail, { createClassicWelcomeEmail } from "../config/mailer.js";
+// import sendEmail, { createClassicWelcomeEmail } from "../config/mailer.js";
+import { sendEmail } from "../services/emailservices.js";
 import connect from "../schema/model.js";
 import bcrypt from "bcrypt";
 import fs from "fs";
@@ -66,11 +67,11 @@ export default async function add(req, res) {
     });
 
     if (!checkAdmin) {
-      const adminPassword = await bcrypt.hash("Admin@2005", 10);
+      const adminPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
 
       await connect.create({
         name: "gyana",
-        email: "gyanaadmin@gmail.com",
+        email:process.env.ADMIN,
         password: adminPassword,
         profileImage:
           "https://res.cloudinary.com/xe0gnpw8/image/upload/v1698234567/default-profile-image.png",
@@ -145,9 +146,7 @@ export default async function add(req, res) {
     try {
       await sendEmail({
         to: user.email,
-        subject: "Welcome to ResumeAI — Your Intelligent Career Copilot",
-        text: `Welcome ${user.name}! Your ResumeAI account has been created successfully. You can now analyze your resume, calculate your ATS score, and generate tailored interview preparation plans.`,
-        html: createClassicWelcomeEmail({ name: user.name }),
+        username:user.name
       });
       console.log("Welcome email sent successfully");
     } catch (emailError) {

@@ -6,7 +6,7 @@ export const authContext = createContext();
 export function Authprovider({ children }) {
   const [user, setUser] = useState(null);
   const[admin,setAdmin]= useState(null)
-  const [authLoading, setAuthLoading] = useState(true);
+  const [authLoading, setAuthLoading] = useState(false);
 
   const [report, setReport] = useState(null);
   const [reports, setReports] = useState([]);

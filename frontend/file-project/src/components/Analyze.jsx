@@ -28,7 +28,7 @@ export default function Analyze() {
   const { generate, loading, getReportById } = useAuth();
   // fetch from global context
   const { user, getInterviewReportById } = useContext(authContext)
-console.log(user.data._id);
+// console.log(user.data._id);
 
   const handleForm = async (e) => {
     e.preventDefault();

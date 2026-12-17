@@ -1,9 +1,11 @@
+
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 
+// 1. Zod Schema
 const interviewReportSchema = z.object({
   title: z.string(),
-  matchScore: z.number(),
+  matchScore: z.number().min(0).max(100),
 
   technicalQuestions: z.array(
     z.object({
@@ -30,17 +32,19 @@ const interviewReportSchema = z.object({
 
   preparationPlan: z.array(
     z.object({
-      day: z.number(),
+      day: z.number().int().min(1).max(7),
       focus: z.string(),
       tasks: z.array(z.string()),
     })
-  ),
+  ).length(7),
 });
 
+// 2. Gemini Configuration
 const ai = new GoogleGenAI({
   apiKey: process.env.GOOGLE_GENAI_API_KEY,
 });
 
+// 3. Fallback Report
 function buildFallbackInterviewReport() {
   return {
     title: "Interview Report",
@@ -58,7 +62,7 @@ function buildFallbackInterviewReport() {
       {
         question: "Tell me about a challenge you faced.",
         intention: "Assess problem solving.",
-        answer: "Use STAR method.",
+        answer: "Use the STAR method.",
       },
     ],
 
@@ -72,13 +76,44 @@ function buildFallbackInterviewReport() {
     preparationPlan: [
       {
         day: 1,
+        focus: "JavaScript",
+        tasks: ["Revise fundamentals", "Practice coding"],
+      },
+      {
+        day: 2,
         focus: "React",
-        tasks: ["Revise hooks", "Build mini project"],
+        tasks: ["Revise hooks", "Build a mini project"],
+      },
+      {
+        day: 3,
+        focus: "Node.js",
+        tasks: ["Revise Express", "Practice APIs"],
+      },
+      {
+        day: 4,
+        focus: "MongoDB",
+        tasks: ["Practice queries", "Learn aggregation"],
+      },
+      {
+        day: 5,
+        focus: "DSA",
+        tasks: ["Practice arrays", "Solve HashMap problems"],
+      },
+      {
+        day: 6,
+        focus: "Projects",
+        tasks: ["Revise projects", "Practice explanations"],
+      },
+      {
+        day: 7,
+        focus: "Mock Interview",
+        tasks: ["Practice technical questions", "Prepare HR answers"],
       },
     ],
   };
 }
-console.log(process.env.GOOGLE_GENAI_API_KEY);
+
+// 4. Generate Interview Report
 async function GenInterview({
   resume,
   selfDescription,
@@ -86,75 +121,94 @@ async function GenInterview({
 }) {
   try {
     if (!process.env.GOOGLE_GENAI_API_KEY) {
-      return buildFallbackInterviewReport();
+      throw new Error("Gemini API key is missing");
     }
 
     const prompt = `
-Generate ONLY valid JSON.
+You are an experienced technical interviewer.
 
-Candidate Resume:
+Analyze the candidate based on the following information.
+
+RESUME:
 ${resume}
 
-Self Description:
+SELF DESCRIPTION:
 ${selfDescription}
 
-Job Description:
+JOB DESCRIPTION:
 ${jobDescription}
 
-Return EXACTLY this structure:
+Generate an interview preparation report.
+
+Requirements:
+1. Give a realistic matchScore between 0 and 100.
+2. Generate 8 technical questions with answers.
+3. Generate 5 behavioral questions with answers.
+4. Identify relevant skill gaps.
+5. Create exactly 7 preparation days.
+6. Each preparation day must contain day, focus, and tasks.
+7. Keep answers clear and interview-friendly.
+8. Return valid JSON only.
+
+Use exactly this JSON structure:
 
 {
-  "title": "string",
-  "matchScore": number,
+  "title": "Interview Report",
+  "matchScore": 75,
   "technicalQuestions": [
     {
-      "question": "string",
-      "intention": "string",
-      "answer": "string"
+      "question": "Question here",
+      "intention": "Why this question is asked",
+      "answer": "Expected answer"
     }
   ],
   "behavioralQuestions": [
     {
-      "question": "string",
-      "intention": "string",
-      "answer": "string"
+      "question": "Question here",
+      "intention": "Why this question is asked",
+      "answer": "Expected answer"
     }
   ],
   "skillGaps": [
     {
-      "skill": "string",
-      "severity": "low"
+      "skill": "React",
+      "severity": "medium"
     }
   ],
-
-]
-  
   "preparationPlan": [
     {
       "day": 1,
-      "focus": "string",
-      "tasks": ["string"]
+      "focus": "JavaScript",
+      "tasks": ["Revise concepts", "Practice coding"]
     }
-  ].length(7)
+  ]
 }
 
-Do not return markdown.
-Do not return explanations.
-Return JSON only.
+Return exactly 7 preparationPlan objects.
+Severity must be low, medium, or high.
+Do not return Markdown or code fences.
 `;
 
+    // 5. Gemini API Call
     const response = await ai.models.generateContent({
       model: "gemini-3.1-flash-lite",
       contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+      },
     });
 
+    // 6. Parse JSON
     const report = JSON.parse(response.text);
 
-    // Zod validation
-    return interviewReportSchema.parse(report);
+    // 7. Validate using Zod
+    const validatedReport = interviewReportSchema.parse(report);
+
+    return validatedReport;
 
   } catch (error) {
-    console.log(error);
+    console.error("Interview Report Error:", error.message);
+
     return buildFallbackInterviewReport();
   }
 }

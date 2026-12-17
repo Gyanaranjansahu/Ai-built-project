@@ -23,8 +23,7 @@ const app = express();
 const allowedOrigins = [
   process.env.FRONT_END,
   "https://ai-resume-analyzer-app-five.vercel.app",
-  "http://localhost:5173",
-  "http://localhost:3000",
+  "http://localhost:5173"
 ].filter(Boolean); // Clean out undefined/empty variables
 
 // Middlewares
