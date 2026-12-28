@@ -1,154 +1,133 @@
 import { Link } from "react-router-dom";
-import { BrainCircuit, ArrowRight } from "lucide-react";
+import { FileText, ArrowRight } from "lucide-react";
 import { FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa";
 
+const socials = [
+  { icon: FaGithub, label: "GitHub", href: "https://github.com/Gyanaranjansahu" },
+  {
+    icon: FaLinkedin,
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/gyanaranjan-sahu-6331a8333?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+  },
+  { icon: FaTwitter, label: "Twitter", href: "https://twitter.com/Gyanaranjansahu" },
+];
+
+const productLinks = [
+  { name: "Analyze Resume", path: "/analyze" },
+  { name: "Services", path: "/services" },
+  { name: "Dashboard", path: "/dashboard" },
+];
+
+const companyLinks = [
+  { name: "About", path: "/about" },
+  { name: "Contact", path: "/contact" },
+  { name: "Login", path: "/login" },
+];
+
 export default function Footer() {
-  const socials = [
-    { icon: FaGithub, label: "GitHub", href: "https://github.com/Gyanaranjansahu" },
-    { icon: FaLinkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/gyanaranjan-sahu-6331a8333?utm_source=share_via&utm_content=profile&utm_medium=member_android" },
-    { icon: FaTwitter, label: "Twitter", href: "https://twitter.com/Gyanaranjansahu" },
-  ];
-
-  const productLinks = [
-    { name: "Analyze Resume", path: "/analyze" },
-    { name: "Services", path: "/services" },
-    { name: "Dashboard", path: "/dashboard" },
-  ];
-
-  const companyLinks = [
-    { name: "About", path: "/about" },
-    { name: "Contact", path: "/contact" },
-    { name: "Login", path: "/login" },
-  ];
-
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-[#020617] text-white">
-      <style>{`
-        @keyframes ftDrift {
-          0%,100% { transform: translate(0,0); }
-          50% { transform: translate(24px,-18px); }
-        }
-        @keyframes ftSweep { to { transform: translateX(100%); } }
-        @keyframes ftFadeUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .ft-fade { opacity: 0; animation: ftFadeUp .7s cubic-bezier(.22,1,.36,1) forwards; }
-        @media (prefers-reduced-motion: reduce) {
-          .ft-fade { opacity: 1; animation: none; }
-          .ft-anim { animation: none !important; }
-        }
-      `}</style>
-
-      {/* top hairline beam */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-400/50 to-transparent" />
-
-      {/* Background Glow */}
-      <div
-        className="ft-anim pointer-events-none absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-violet-600/20 blur-3xl"
-        style={{ animation: "ftDrift 14s ease-in-out infinite" }}
-      />
-      <div
-        className="ft-anim pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl"
-        style={{ animation: "ftDrift 18s ease-in-out infinite reverse" }}
-      />
-
-      <div className="relative mx-auto max-w-7xl px-5 py-14 sm:px-6 sm:py-16">
-        <div className="grid gap-10 md:grid-cols-4">
+    <footer className="border-t border-zinc-800/80 bg-[#09090b] text-zinc-100">
+      <div className="mx-auto max-w-6xl px-6 py-16">
+        <div className="grid gap-12 md:grid-cols-12">
           {/* Brand */}
-          <div className="ft-fade md:col-span-2" style={{ animationDelay: "0s" }}>
-            <Link to="/" className="group inline-flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400 shadow-lg shadow-violet-500/30 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3">
-                <BrainCircuit size={28} className="text-white" />
+          <div className="md:col-span-6">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2.5 text-white transition-opacity hover:opacity-90"
+            >
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900 text-zinc-100">
+                <FileText size={16} strokeWidth={2} />
               </div>
-              <div>
-                <h2 className="text-2xl font-bold">
-                  Resume<span className="text-cyan-400">AI</span>
-                </h2>
-                <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
-                  Smart Career Engine
-                </p>
-              </div>
+              <span className="text-base font-semibold tracking-tight">
+                Resume<span className="text-zinc-400">AI</span>
+              </span>
             </Link>
 
-            <p className="mt-6 max-w-md leading-7 text-slate-400">
-              AI-powered resume analysis that helps you improve your ATS score
-              and discover better career opportunities.
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
+              Practical resume analysis that scores your fit against real job
+              descriptions and flags missing keywords before you apply.
             </p>
 
-            {/* Social */}
-            <div className="mt-6 flex gap-3">
+            {/* Socials */}
+            <div className="mt-6 flex items-center gap-2">
               {socials.map(({ icon: Icon, label, href }) => (
                 <a
                   key={label}
                   href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition duration-300 hover:-translate-y-1 hover:border-violet-400/40 hover:bg-white/10 hover:text-white"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/60 text-zinc-400 transition-colors hover:border-zinc-700 hover:bg-zinc-900 hover:text-zinc-100"
                 >
-                  <Icon size={18} />
+                  <Icon size={16} />
                 </a>
               ))}
             </div>
           </div>
 
           {/* Product */}
-          <div className="ft-fade" style={{ animationDelay: ".12s" }}>
-            <h3 className="mb-5 font-semibold text-white">Product</h3>
-            <div className="space-y-3 text-sm text-slate-400">
+          <div className="md:col-span-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Product
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
               {productLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  className="group flex w-fit items-center gap-1.5 transition hover:text-cyan-400"
-                >
-                  <span className="h-px w-0 bg-cyan-400 transition-all duration-300 group-hover:w-4" />
-                  {link.name}
-                </Link>
+                <li key={link.name}>
+                  <Link
+                    to={link.path}
+                    className="text-zinc-400 transition-colors hover:text-white"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
           {/* Company */}
-          <div className="ft-fade" style={{ animationDelay: ".24s" }}>
-            <h3 className="mb-5 font-semibold text-white">Company</h3>
-            <div className="space-y-3 text-sm text-slate-400">
+          <div className="md:col-span-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Company
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
               {companyLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  className="group flex w-fit items-center gap-1.5 transition hover:text-cyan-400"
-                >
-                  <span className="h-px w-0 bg-cyan-400 transition-all duration-300 group-hover:w-4" />
-                  {link.name}
-                </Link>
+                <li key={link.name}>
+                  <Link
+                    to={link.path}
+                    className="text-zinc-400 transition-colors hover:text-white"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
 
-        {/* CTA */}
-        <div className="ft-fade mt-14 flex flex-col gap-5 rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl transition duration-500 hover:border-white/20 md:flex-row md:items-center md:justify-between" style={{ animationDelay: ".3s" }}>
+        {/* Inline CTA bar */}
+        <div className="mt-14 flex flex-col gap-4 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-xl font-bold">Ready to improve your resume?</h3>
-            <p className="mt-1 text-slate-400">
-              Get your AI analysis and career insights.
+            <h3 className="text-base font-medium text-white">
+              Ready to check your resume?
+            </h3>
+            <p className="mt-1 text-sm text-zinc-400">
+              Upload your PDF and get an instant keyword and ATS breakdown.
             </p>
           </div>
 
           <Link
             to="/analyze"
-            className="group relative flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 px-6 py-3 font-semibold text-white shadow-lg shadow-violet-500/30 transition duration-300 hover:-translate-y-1 hover:shadow-violet-500/50 active:scale-95"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-white"
           >
-            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-            <span className="relative">Analyze Now</span>
-            <ArrowRight size={18} className="relative transition group-hover:translate-x-1" />
+            Analyze now
+            <ArrowRight size={15} />
           </Link>
         </div>
 
-        {/* Bottom */}
-        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-slate-500 md:flex-row md:justify-between">
+        {/* Bottom bar */}
+        <div className="mt-10 flex flex-col gap-2 border-t border-zinc-800/80 pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} ResumeAI. All rights reserved.</p>
-          <p>Built with AI • Designed for careers</p>
+          <p>Built by Gyanaranjan Sahu</p>
         </div>
       </div>
     </footer>

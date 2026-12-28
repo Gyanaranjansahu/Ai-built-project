@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, Camera, ArrowLeft, ShieldCheck, Sparkles, Loader2, Save } from "lucide-react";
+import { User, Camera, ArrowLeft, ShieldCheck, Loader2, Save } from "lucide-react";
 import useAuth from "../authentication/hookcontroll.js";
 
 const DEFAULT_AVATAR = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
@@ -54,87 +54,51 @@ const UpdateProfile = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#030712] text-white flex items-center justify-center p-4 sm:p-6 lg:p-8 overflow-hidden">
-      {/* Background Ambience */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right,#fff 1px,transparent 1px),linear-gradient(to bottom,#fff 1px,transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-      <div className="pointer-events-none absolute -top-40 -left-40 h-96 w-96 rounded-full bg-violet-600/20 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-cyan-600/20 blur-[120px]" />
-
-      {/* Main Container */}
-      <div className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-white/10 bg-slate-900/50 backdrop-blur-2xl shadow-2xl shadow-black/80 grid lg:grid-cols-12">
-        {/* Sidebar */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-10 border-r border-white/10 bg-gradient-to-b from-violet-600/10 via-transparent to-cyan-500/10 relative overflow-hidden">
+    <div className="mx-auto w-full max-w-2xl space-y-6 text-zinc-100">
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-zinc-800/80 pb-6">
+        <div>
           <button
+            type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-white transition duration-200"
+            className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-white"
           >
-            <ArrowLeft size={16} /> Back to Dashboard
+            <ArrowLeft size={14} />
+            <span>Back</span>
           </button>
 
-          <div className="my-auto space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/10 px-3.5 py-1.5 text-xs font-medium text-violet-300">
-              <Sparkles size={14} /> Profile Settings
-            </div>
-            <h2 className="text-3xl font-extrabold tracking-tight text-white leading-tight">
-              Personalize your account details
-            </h2>
-            <p className="text-sm leading-relaxed text-slate-400">
-              Keep your profile updated so recruiters and system neural engines can accurately process your career information.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 pt-6 border-t border-white/5 text-xs text-slate-500">
-            <ShieldCheck size={16} className="text-emerald-400" />
-            <span>Encrypted & Confidential</span>
-          </div>
+          <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+            Edit Profile
+          </h1>
+          <p className="mt-1 text-sm text-zinc-400">
+            Update your display name and profile picture.
+          </p>
         </div>
+      </div>
 
-        {/* Form Content */}
-        <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
-          {/* Mobile Back Button */}
-          <div className="lg:hidden flex items-center justify-between mb-8">
-            <button
-              onClick={() => navigate(-1)}
-              className="p-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white"
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <span className="text-sm font-semibold text-slate-300">Edit Profile</span>
-            <div className="w-8" />
-          </div>
-
-          <div className="mb-8">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Update Profile
-            </h1>
-            <p className="text-sm text-slate-400 mt-1">
-              Customize your display name and profile picture.
-            </p>
-          </div>
-
+      {/* Form Card */}
+      <form
+        onSubmit={handleSubmit}
+        className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/60"
+      >
+        <div className="space-y-6 p-6 sm:p-8">
           {/* Avatar Upload */}
-          <div className="flex flex-col items-center sm:items-start mb-8">
-            <div className="relative group">
-              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 border-2 border-violet-500/30 bg-slate-950/80 shadow-xl overflow-hidden relative">
+          <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+            <div className="relative shrink-0">
+              <div className="h-20 w-20 overflow-hidden rounded-full border border-zinc-800 bg-zinc-900 sm:h-24 sm:w-24">
                 <img
                   src={preview || DEFAULT_AVATAR}
-                  alt="Profile Preview"
-                  className="w-full h-full object-cover rounded-full transition duration-300 group-hover:scale-105"
+                  alt="Profile preview"
+                  className="h-full w-full object-cover"
                 />
               </div>
 
               <label
                 htmlFor="profileImage"
-                className="absolute bottom-1 right-1 bg-gradient-to-r from-violet-600 to-cyan-500 hover:from-violet-500 hover:to-cyan-400 text-white p-3 rounded-full cursor-pointer shadow-lg transition-all duration-300 hover:scale-110 border border-white/20"
+                title="Change photo"
+                className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-200 shadow-sm transition-colors hover:bg-zinc-800 hover:text-white"
               >
-                <Camera size={18} />
+                <Camera size={14} />
               </label>
 
               <input
@@ -145,53 +109,87 @@ const UpdateProfile = () => {
                 className="hidden"
               />
             </div>
-            <p className="mt-3 text-xs text-slate-400">
-              Allowed JPG, PNG or WEBP. Maximum file size 5MB.
-            </p>
+
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-zinc-200">Profile photo</p>
+              <p className="text-xs text-zinc-500">
+                JPG, PNG, or WEBP. Maximum file size 5 MB.
+              </p>
+              <label
+                htmlFor="profileImage"
+                className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
+              >
+                Choose image
+              </label>
+            </div>
           </div>
 
-          {/* Edit Form */}
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
-                Full Name
-              </label>
+          <div className="border-t border-zinc-800/80" />
 
-              <div className="relative group">
-                <User
-                  size={18}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-violet-400 transition-colors"
-                />
+          {/* Full Name */}
+          <div>
+            <label
+              htmlFor="update-name"
+              className="mb-1.5 block text-xs font-medium text-zinc-400"
+            >
+              Full name
+            </label>
 
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your full name"
-                  required
-                  className="w-full rounded-2xl border border-white/10 bg-slate-950/60 py-3.5 pl-12 pr-4 text-sm text-white placeholder-slate-500 outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 transition duration-200"
-                />
-              </div>
+            <div className="relative">
+              <User
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500"
+              />
+
+              <input
+                id="update-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Enter your full name"
+                required
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 py-2.5 pl-10 pr-3.5 text-sm text-white outline-none transition-colors placeholder:text-zinc-600 focus:border-zinc-500"
+              />
             </div>
+          </div>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="flex flex-col gap-3 border-t border-zinc-800/80 bg-zinc-900/30 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div className="flex items-center gap-2 text-xs text-zinc-500">
+            <ShieldCheck size={14} className="text-zinc-400" />
+            <span>Encrypted &amp; private</span>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-2 text-xs font-medium text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white sm:flex-initial"
+            >
+              Cancel
+            </button>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 hover:from-violet-500 hover:to-cyan-400 text-white font-semibold py-3.5 px-6 shadow-lg shadow-violet-500/25 hover:shadow-violet-500/40 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-950 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 sm:flex-initial"
             >
               {loading ? (
                 <>
-                  <Loader2 size={18} className="animate-spin" /> Saving Changes...
+                  <Loader2 size={14} className="animate-spin" />
+                  <span>Saving...</span>
                 </>
               ) : (
                 <>
-                  <Save size={18} /> Save Changes
+                  <Save size={14} />
+                  <span>Save changes</span>
                 </>
               )}
             </button>
-          </form>
+          </div>
         </div>
-      </div>
+      </form>
     </div>
   );
 };

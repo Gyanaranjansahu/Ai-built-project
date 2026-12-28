@@ -1,11 +1,12 @@
-import { createContext, useEffect, useState } from "react";
-import { userMe, getInterviewReportById, getAdmin } from "./api.control";
+import { createContext, useCallback, useEffect, useState } from "react";
+import { userMe, getInterviewReportById, getLatestInterviewReport, getAdmin } from "./api.control";
 
 export const authContext = createContext();
 
 export function Authprovider({ children }) {
   const [user, setUser] = useState(null);
-  const[admin,setAdmin]= useState(null)
+  const [admin, setAdmin] = useState(null);
+  const [adminLoading, setAdminLoading] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
 
   const [report, setReport] = useState(null);
@@ -14,7 +15,7 @@ export function Authprovider({ children }) {
   // ==========================
   // Refresh Logged-in User
   // ==========================
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     setAuthLoading(true);
 
     try {
@@ -36,29 +37,32 @@ export function Authprovider({ children }) {
     } finally {
       setAuthLoading(false);
     }
-  };
+  }, []);
 
   // ==========================
   // Get Interview Report
   // ==========================
-  const getReport = async (id) => {
+  const getReport = useCallback(async (id) => {
     try {
-      const data = await getInterviewReportById(id);
+      const data = id
+        ? await getInterviewReportById(id)
+        : await getLatestInterviewReport();
 
-      setReport(data);
-
-      return data;
+      const interviewReport = data?.data;
+      setReport(interviewReport);
+      return interviewReport;
     } catch (error) {
       console.error(error);
       throw error;
     }
-  };
+  }, []);
 
 
   useEffect(() => {
     refreshUser();
-  }, []);
- const refreshAdmin = async () => {
+  }, [refreshUser]);
+
+  const refreshAdmin = useCallback(async () => {
     setAdminLoading(true);
 
     try {
@@ -79,7 +83,11 @@ export function Authprovider({ children }) {
     } finally {
       setAdminLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    refreshAdmin();
+  }, [refreshAdmin]);
 
   return (
     <authContext.Provider
@@ -96,8 +104,8 @@ export function Authprovider({ children }) {
         setReports,
 
         getReport,
-
-        admin
+        admin,
+        adminLoading,
       }}
     >
       {children}

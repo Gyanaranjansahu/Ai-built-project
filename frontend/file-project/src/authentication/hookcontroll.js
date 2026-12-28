@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useCallback, useContext, useState } from "react";
 import { generateInterview, getAllinterviewReport, getInterviewReportById, login, logout, signup,updateProfile,deleteProfile } from "./api.control";
 import { authContext } from "./authcontect";
 
@@ -8,9 +8,8 @@ export default function useAuth() {
     user,
     setUser,
     refreshUser,
-    report,setReport,
-    reports,setReports,
-    authLoading
+    setReport,
+    setReports,
   } = useContext(authContext);
 
   const [loading, setLoading] = useState(false);
@@ -24,7 +23,7 @@ export default function useAuth() {
       await refreshUser();
 
       return true;
-    } catch (error) {
+    } catch {
       return false;
     } finally {
       setLoading(false);
@@ -38,7 +37,7 @@ export default function useAuth() {
       await signup(data);
 
       return true;
-    } catch (error) {
+    } catch {
       return false;
     } finally {
       setLoading(false);
@@ -50,7 +49,7 @@ export default function useAuth() {
       await logout();
       setUser(null);
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   };
@@ -59,17 +58,18 @@ export default function useAuth() {
   // send file data
 
   const generate=async({jobDescription,selfDescription,resume})=>{
-setLoading(true)
-try {
-  const response=await generateInterview({jobDescription,selfDescription,resume})
-  setReport(response.interviewReport)
-} catch (error) {
-  console.log(error);
-  
-}
-finally{
-  setLoading(false)
-}
+  setLoading(true);
+  try {
+    const response = await generateInterview({ jobDescription, selfDescription, resume });
+    const interviewReport = response?.data;
+    if (!interviewReport?._id) {
+      throw new Error("The server did not return the generated interview report.");
+    }
+    setReport(interviewReport);
+    return interviewReport;
+  } finally {
+    setLoading(false);
+  }
   }
 
 
@@ -78,17 +78,15 @@ finally{
 
 
 const getReportById=async(interviewId)=>{
-  console.log(interviewId);
-  
+  setLoading(true);
   try {
     const response=await getInterviewReportById(interviewId)
-    // setReport(response.InterviewReport)
-  
-    // console.log(report);
+    const interviewReport = response?.data;
+    setReport(interviewReport);
     return response
   } catch (error) {
-    console.log(error);
-    
+    console.error("Failed to fetch interview report:", error);
+    throw error;
   }
   finally{
     setLoading(false)
@@ -98,11 +96,13 @@ const getReportById=async(interviewId)=>{
 
 // get all report 
 
-const getReports=async()=>{
+const getReports=useCallback(async()=>{
   setLoading(true)
   try {
     const response=await getAllinterviewReport()
-    setReport(response.interviewReport)
+    const interviewReports = response?.data || [];
+    setReports(interviewReports)
+    return interviewReports;
   } catch (error) {
     console.log(error);
     
@@ -110,7 +110,7 @@ const getReports=async()=>{
   finally{
     setLoading(false)
   }
-}
+}, [setReports]);
 
 const updateUserProfile = async (data) => {
   setLoading(true);
@@ -134,7 +134,7 @@ const updateUserProfile = async (data) => {
 const deleteUserProfile=async()=>{
   setLoading(true)
   try {
-    const response=await deleteProfile()
+    await deleteProfile()
     setUser(null)
   }
   catch (error) {
@@ -147,11 +147,6 @@ const deleteUserProfile=async()=>{
 }
 
 
-const adminRequest=(data)=>{
-
-}
-
-
   return {
     user,
     loading,
@@ -160,6 +155,7 @@ const adminRequest=(data)=>{
     handleLogout,
     generate,
     getReportById,
+    getReports,
     updateUserProfile,
     deleteUserProfile
   };

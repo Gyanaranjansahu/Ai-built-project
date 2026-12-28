@@ -4,7 +4,9 @@ import { toast } from "react-toastify";
 // Use Vite environment variable if available, falling back to Render production or local dev
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
-  "https://ai-build-project-backend.onrender.com";
+  (import.meta.env.DEV
+    ? "http://localhost:4000"
+    : "https://ai-build-project-backend.onrender.com");
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -145,12 +147,21 @@ export async function getInterviewReportById(interviewId) {
   }
 }
 
+export async function getLatestInterviewReport() {
+  try {
+    const { data } = await api.get("/api/interview/latest");
+    return data;
+  } catch (error) {
+    handleError(error);
+  }
+}
+
 // =========================
 // GET ALL REPORTS
 // =========================
 export async function getAllinterviewReport() {
   try {
-    const { data } = await api.get("/api/all");
+    const { data } = await api.get("/api/interview/all");
     return data;
   } catch (error) {
     handleError(error);

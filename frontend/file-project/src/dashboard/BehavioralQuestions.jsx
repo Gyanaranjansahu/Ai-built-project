@@ -1,173 +1,157 @@
-import { useContext, useState } from "react";
-import { useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   HeartHandshake,
   ChevronDown,
   ChevronUp,
-  Brain,
-  Sparkles,
-  MessageCircle,
+  MessageSquare,
   Target,
+  Lightbulb,
 } from "lucide-react";
 import { authContext } from "../authentication/authcontect";
-import { useParams } from "react-router-dom";
-import useAuth from "../authentication/hookcontroll";
 
 export default function BehavioralQuestions() {
-  const [open, setOpen] = useState(null);
-  const { report , getReport } = useContext(authContext);
-  const{getReportById}=useAuth()
-const {id}=useParams()
+  const [open, setOpen] = useState(0);
+  const { report, getReport } = useContext(authContext);
 
-
- 
-
-
- useEffect(() => {
+  useEffect(() => {
     async function fetchReport() {
-      if (!id) return;
-
-      await getReportById(id);
-      getReport(id);
+      await getReport();
     }
 
     fetchReport();
-  }, [id]);
+  }, [getReport]);
 
-
-
-
-
-  // Read behavioral questions directly from InterviewReport object or root report
-  const questions =
-    report?.InterviewReport?.behavioralQuestions ||
-    report?.behavioralQuestions ||
-    [];
+  const questions = report?.behavioralQuestions || [];
 
   return (
-    <div className="min-h-screen bg-[#030712] text-white p-6 md:p-10">
+    <div className="space-y-6 text-zinc-100">
       {/* Header */}
-      <div className="mb-10">
-        <div className="flex items-center gap-4">
-          <div className="h-14 w-14 rounded-2xl bg-pink-500/10 flex items-center justify-center border border-pink-500/20">
-            <HeartHandshake className="text-pink-400" size={30} />
+      <div className="flex flex-col gap-4 border-b border-zinc-800/80 pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-200">
+            <HeartHandshake size={18} />
           </div>
 
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold">
-              Behavioral Interview Questions
+            <h1 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+              Behavioral Questions
             </h1>
-
-            <p className="text-slate-400 mt-2 text-sm md:text-base">
+            <p className="mt-1 text-sm text-zinc-400">
               {report?.InterviewReport?.title
-                ? `Behavioral & HR Round Questions for ${report.InterviewReport.title}`
-                : "AI Generated HR Questions with Recommended Answers"}
+                ? `HR and behavioral round prep for ${report.InterviewReport.title}`
+                : "Recommended HR round questions with structured answers"}
             </p>
           </div>
         </div>
+
+        {questions.length > 0 && (
+          <span className="w-fit rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-1 font-mono text-xs text-zinc-400">
+            {questions.length} {questions.length === 1 ? "question" : "questions"}
+          </span>
+        )}
       </div>
 
       {/* Questions List */}
-      <div className="space-y-6">
+      <div className="space-y-3">
         {questions.length === 0 ? (
-          <div className="text-slate-500 p-8 text-center border border-slate-800 rounded-3xl bg-slate-900/30">
-            No behavioral questions available in this report.
+          <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 px-6 py-12 text-center">
+            <p className="text-sm font-medium text-zinc-300">
+              No behavioral questions available
+            </p>
+            <p className="mt-1 text-xs text-zinc-500">
+              Run a resume analysis to generate tailored HR round questions.
+            </p>
           </div>
         ) : (
-          questions.map((item, index) => (
-            <div
-              key={index}
-              className="rounded-3xl border border-slate-800 bg-slate-900/50 backdrop-blur-xl overflow-hidden transition-colors duration-200 hover:border-slate-700"
-            >
-              {/* Question Trigger */}
-              <button
-                onClick={() => setOpen(open === index ? null : index)}
-                className="w-full flex justify-between items-center p-6 hover:bg-slate-800/40 transition text-left gap-4"
+          questions.map((item, index) => {
+            const isOpen = open === index;
+
+            return (
+              <div
+                key={index}
+                className={`overflow-hidden rounded-xl border transition-colors ${
+                  isOpen
+                    ? "border-zinc-700 bg-zinc-900/50"
+                    : "border-zinc-800 bg-zinc-900/20 hover:border-zinc-700"
+                }`}
               >
-                <div className="text-left space-y-2">
-                  <div className="flex items-center gap-3">
-                    <span className="px-3 py-1 rounded-full bg-pink-500/10 text-pink-400 text-xs font-semibold border border-pink-500/20">
-                      HR Round #{index + 1}
+                {/* Trigger */}
+                <button
+                  type="button"
+                  onClick={() => setOpen(isOpen ? null : index)}
+                  aria-expanded={isOpen}
+                  className="flex w-full items-start justify-between gap-4 p-5 text-left transition-colors"
+                >
+                  <div className="space-y-2">
+                    <span className="inline-block rounded border border-zinc-800 bg-zinc-950 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
+                      Q{String(index + 1).padStart(2, "0")}
                     </span>
+
+                    <h2 className="text-sm font-medium leading-snug text-zinc-100 sm:text-base">
+                      {item.question}
+                    </h2>
                   </div>
 
-                  <h2 className="text-lg md:text-xl font-semibold text-slate-100">
-                    {item.question}
-                  </h2>
-                </div>
-
-                <div className="shrink-0 p-1">
-                  {open === index ? (
-                    <ChevronUp className="text-pink-400" />
-                  ) : (
-                    <ChevronDown className="text-slate-400" />
-                  )}
-                </div>
-              </button>
-
-              {/* Answer Content */}
-              {open === index && (
-                <div className="border-t border-slate-800 p-6 animate-in fade-in duration-300 space-y-6 bg-slate-950/30">
-                  {/* Model Answer */}
-                  <div>
-                    <div className="flex items-center gap-2 mb-3">
-                      <MessageCircle size={20} className="text-pink-400" />
-                      <h3 className="font-semibold text-pink-300 text-sm md:text-base">
-                        AI Recommended Answer
-                      </h3>
-                    </div>
-
-                    <p className="text-slate-300 leading-7 md:leading-8 text-sm md:text-base bg-slate-900/40 p-4 rounded-2xl border border-slate-800/60">
-                      {item.answer}
-                    </p>
+                  <div className="mt-0.5 shrink-0 text-zinc-500">
+                    {isOpen ? (
+                      <ChevronUp size={18} className="text-zinc-200" />
+                    ) : (
+                      <ChevronDown size={18} />
+                    )}
                   </div>
+                </button>
 
-                  {/* Interviewer Intention (Dynamic if backend provides, else standard hint) */}
-                  {item.intention ? (
-                    <div className="rounded-2xl border border-pink-500/20 bg-pink-500/5 p-5">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Target size={18} className="text-pink-400" />
-                        <span className="font-semibold text-pink-400 text-sm">
-                          Interviewer Intention
-                        </span>
+                {/* Answer Content */}
+                {isOpen && (
+                  <div className="space-y-4 border-t border-zinc-800/80 bg-zinc-950/40 p-5">
+                    {/* Recommended Answer */}
+                    <div>
+                      <div className="mb-2 flex items-center gap-2 text-xs font-medium text-zinc-400">
+                        <MessageSquare size={14} className="text-zinc-300" />
+                        <span>Recommended answer</span>
                       </div>
-                      <p className="text-slate-300 text-sm leading-relaxed">
-                        {item.intention}
+
+                      <p className="rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-sm leading-relaxed text-zinc-300">
+                        {item.answer}
                       </p>
                     </div>
-                  ) : (
-                    <div className="rounded-2xl border border-pink-500/20 bg-pink-500/5 p-5">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Brain size={18} className="text-pink-400" />
-                        <span className="font-semibold text-pink-400 text-sm">
-                          Interview Tip
-                        </span>
+
+                    {/* Intention & STAR Method Grid */}
+                    <div className="grid gap-3 md:grid-cols-2">
+                      <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/40 p-4">
+                        <div className="mb-1.5 flex items-center gap-2 text-xs font-medium text-zinc-300">
+                          <Target size={14} className="text-zinc-400" />
+                          <span>
+                            {item.intention
+                              ? "What the interviewer looks for"
+                              : "Interview tip"}
+                          </span>
+                        </div>
+                        <p className="text-xs leading-relaxed text-zinc-400">
+                          {item.intention ||
+                            "Keep your answer concise (1–2 minutes) and anchor it in a specific project, internship, or team experience."}
+                        </p>
                       </div>
-                      <p className="text-slate-400 text-sm leading-relaxed">
-                        Keep your answer concise (1–2 minutes), speak confidently,
-                        and ground your response in specific experiences from your projects or internships.
-                      </p>
-                    </div>
-                  )}
 
-                  {/* Pro Tip - STAR Method */}
-                  <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-5">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Sparkles size={18} className="text-cyan-400" />
-                      <span className="font-semibold text-cyan-400 text-sm">
-                        Pro Strategy
-                      </span>
+                      <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/40 p-4">
+                        <div className="mb-1.5 flex items-center gap-2 text-xs font-medium text-zinc-300">
+                          <Lightbulb size={14} className="text-zinc-400" />
+                          <span>STAR structure</span>
+                        </div>
+                        <p className="text-xs leading-relaxed text-zinc-400">
+                          Frame your story with{" "}
+                          <span className="font-medium text-zinc-200">
+                            Situation, Task, Action, and Result
+                          </span>{" "}
+                          to keep your impact clear and measurable.
+                        </p>
+                      </div>
                     </div>
-
-                    <p className="text-slate-400 text-sm leading-relaxed">
-                      Use the <strong className="text-cyan-300">STAR Method</strong> (Situation, Task,
-                      Action, Result) when answering. It structures your real-life experiences clearly and impactfully.
-                    </p>
                   </div>
-                </div>
-              )}
-            </div>
-          ))
+                )}
+              </div>
+            );
+          })
         )}
       </div>
     </div>

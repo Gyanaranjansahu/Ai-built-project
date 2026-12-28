@@ -57,10 +57,10 @@ export default function App() {
 
           <Route path="/dashboard" element={<Protect><Dashboard /> </Protect>}>
           
-          <Route path="behavioral/:id"  element={<BehavioralQuestions/>}/>
-          <Route path="technical/:id"  element={<TechnicalQuestions/>}/>
-          <Route path="matchscore/:id"  element={<MatchScore/>}/>
-          <Route path="7-day-plan/:id" element={<PreparationPlan/>}/>
+          <Route path="behavioral" element={<BehavioralQuestions/>}/>
+          <Route path="technical" element={<TechnicalQuestions/>}/>
+          <Route path="matchscore" element={<MatchScore/>}/>
+          <Route path="7-day-plan" element={<PreparationPlan/>}/>
           <Route path="profile" element={<Profile/>}/>
           <Route path="update-profile" element={<UpdateProfile/>}/>
           </Route>

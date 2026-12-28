@@ -1,11 +1,5 @@
-import React from 'react'
-
 const authorization = ({children}) => {
-  return (
-    <div>
-      
-    </div>
-  )
+  return children;
 }
 
 export default authorization

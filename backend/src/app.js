@@ -1,8 +1,8 @@
-import env from "dotenv/config";
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-
+import dns from "dns";
 // Database
 import connectDB from "./config/database.js";
 // Mailer
@@ -26,6 +26,8 @@ const allowedOrigins = [
   "http://localhost:5173"
 ].filter(Boolean); // Clean out undefined/empty variables
 
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+await connectDB();
 // Middlewares
 app.use(
   cors({

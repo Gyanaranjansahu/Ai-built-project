@@ -111,6 +111,34 @@ async function getInterviewReportById(req, res) {
   }
 }
 
+// Get the latest report for the authenticated user without exposing a report ID in the URL.
+async function getLatestInterview(req, res) {
+  try {
+    const interviewReport = await interviewReportModel
+      .findOne({ userId: req.user.id })
+      .sort({ createdAt: -1 });
+
+    if (!interviewReport) {
+      return res.status(404).json({
+        success: false,
+        message: "No interview report found for this user",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Latest interview report fetched successfully",
+      data: interviewReport,
+    });
+  } catch (error) {
+    console.error("getLatestInterview Error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Internal Server Error",
+    });
+  }
+}
+
 
 // Get all reports of logged-in user
 async function getAllInterview(req, res) {
@@ -138,5 +166,6 @@ async function getAllInterview(req, res) {
 export {
   GenerateInterview,
   getInterviewReportById,
+  getLatestInterview,
   getAllInterview,
 };
