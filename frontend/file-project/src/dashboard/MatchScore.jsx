@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   ArrowRight,
@@ -12,16 +12,24 @@ import {
 import { authContext } from "../authentication/authcontect.jsx";
 
 export default function MatchScore() {
-  const { report, getReport } = useContext(authContext);
+  const { report, getReport, reportLoading } = useContext(authContext);
+  const [searchParams] = useSearchParams();
+  const reportId = searchParams.get("report");
+  const [loadError, setLoadError] = useState("");
   const [count, setCount] = useState(0);
 
   useEffect(() => {
     async function fetchReport() {
-      await getReport();
+      setLoadError("");
+      try {
+        await getReport(reportId || undefined);
+      } catch {
+        setLoadError("We couldn’t load this resume result. Please try again.");
+      }
     }
 
     fetchReport();
-  }, [getReport]);
+  }, [getReport, reportId]);
 
   const score = report?.matchScore || 0;
   const title = report?.title || "Job Role";
@@ -76,7 +84,7 @@ export default function MatchScore() {
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (count / 100) * circumference;
 
-  if (!report) {
+  if (reportLoading) {
     return (
       <div className="flex min-h-[380px] flex-col items-center justify-center gap-3 text-center">
         <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
@@ -84,6 +92,8 @@ export default function MatchScore() {
       </div>
     );
   }
+
+  if (!report) return <div className="flex min-h-[380px] flex-col items-center justify-center gap-3 text-center"><AlertCircle className="h-6 w-6 text-zinc-400"/><p className="text-sm text-zinc-300">{loadError || "No resume result is available yet."}</p><Link to="/analyze" className="mt-2 rounded-lg bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-950 hover:bg-white">Start a new analysis</Link></div>;
 
   return (
     <div className="space-y-6 text-zinc-100">

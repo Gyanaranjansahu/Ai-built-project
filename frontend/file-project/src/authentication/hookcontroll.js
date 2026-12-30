@@ -9,7 +9,11 @@ export default function useAuth() {
     setUser,
     refreshUser,
     setReport,
+    selectReportId,
     setReports,
+    setReportsLoaded,
+    setReportsLoading,
+    setReportsError,
   } = useContext(authContext);
 
   const [loading, setLoading] = useState(false);
@@ -48,6 +52,10 @@ export default function useAuth() {
     try {
       await logout();
       setUser(null);
+      setReport(null);
+      selectReportId(null);
+      setReports([]);
+      setReportsLoaded(false);
       return true;
     } catch {
       return false;
@@ -66,6 +74,8 @@ export default function useAuth() {
       throw new Error("The server did not return the generated interview report.");
     }
     setReport(interviewReport);
+    selectReportId(interviewReport._id);
+    setReports((previous) => [interviewReport, ...previous.filter((item) => item._id !== interviewReport._id)]);
     return interviewReport;
   } finally {
     setLoading(false);
@@ -83,6 +93,7 @@ const getReportById=async(interviewId)=>{
     const response=await getInterviewReportById(interviewId)
     const interviewReport = response?.data;
     setReport(interviewReport);
+    selectReportId(interviewReport?._id || null);
     return response
   } catch (error) {
     console.error("Failed to fetch interview report:", error);
@@ -97,20 +108,23 @@ const getReportById=async(interviewId)=>{
 // get all report 
 
 const getReports=useCallback(async()=>{
-  setLoading(true)
+  setReportsLoading(true)
+  setReportsError("")
   try {
     const response=await getAllinterviewReport()
     const interviewReports = response?.data || [];
     setReports(interviewReports)
     return interviewReports;
   } catch (error) {
-    console.log(error);
-    
+    console.error("Failed to fetch previous resume reports:", error);
+    setReportsError(error.response?.data?.message || "Could not load your saved resume results.");
+    throw error;
   }
   finally{
-    setLoading(false)
+    setReportsLoaded(true)
+    setReportsLoading(false)
   }
-}, [setReports]);
+}, [setReports, setReportsError, setReportsLoaded, setReportsLoading]);
 
 const updateUserProfile = async (data) => {
   setLoading(true);

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useEffect, useRef, useState } from "react";
 import { userMe, getInterviewReportById, getLatestInterviewReport, getAdmin } from "./api.control";
 
 export const authContext = createContext();
@@ -6,11 +6,22 @@ export const authContext = createContext();
 export function Authprovider({ children }) {
   const [user, setUser] = useState(null);
   const [admin, setAdmin] = useState(null);
-  const [adminLoading, setAdminLoading] = useState(false);
-  const [authLoading, setAuthLoading] = useState(false);
+  const [adminLoading, setAdminLoading] = useState(true);
+  const [authLoading, setAuthLoading] = useState(true);
 
   const [report, setReport] = useState(null);
+  const [activeReportId, setActiveReportId] = useState(null);
+  const activeReportIdRef = useRef(null);
+  const selectReportId = useCallback((id) => {
+    activeReportIdRef.current = id || null;
+    setActiveReportId(id || null);
+  }, []);
   const [reports, setReports] = useState([]);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState("");
+  const [reportsLoading, setReportsLoading] = useState(false);
+  const [reportsLoaded, setReportsLoaded] = useState(false);
+  const [reportsError, setReportsError] = useState("");
 
   // ==========================
   // Refresh Logged-in User
@@ -23,8 +34,15 @@ export function Authprovider({ children }) {
 
       if (data) {
         setUser(data);
+        return data;
       } else {
         setUser(null);
+        setReport(null);
+        selectReportId(null);
+        setReports([]);
+        setReportsLoaded(false);
+        setReportsError("");
+        return null;
       }
     } catch (error) {
       // Do not show toast here
@@ -34,28 +52,42 @@ export function Authprovider({ children }) {
       );
 
       setUser(null);
+      return null;
     } finally {
       setAuthLoading(false);
     }
-  }, []);
+  }, [selectReportId]);
 
   // ==========================
   // Get Interview Report
   // ==========================
   const getReport = useCallback(async (id) => {
+    setReportLoading(true);
+    setReportError("");
+    const requestedId = id || activeReportIdRef.current;
+    if (id) selectReportId(id);
     try {
-      const data = id
-        ? await getInterviewReportById(id)
+      const data = requestedId
+        ? await getInterviewReportById(requestedId)
         : await getLatestInterviewReport();
 
       const interviewReport = data?.data;
       setReport(interviewReport);
+      selectReportId(interviewReport?._id || null);
       return interviewReport;
     } catch (error) {
-      console.error(error);
+      if (error.response?.status === 404) {
+        setReport(null);
+        if (requestedId) selectReportId(null);
+        return null;
+      }
+      setReport(null);
+      setReportError(error.response?.data?.message || "Could not load this resume result.");
       throw error;
+    } finally {
+      setReportLoading(false);
     }
-  }, []);
+  }, [selectReportId]);
 
 
   useEffect(() => {
@@ -69,9 +101,11 @@ export function Authprovider({ children }) {
       const data = await getAdmin();
 
       if (data) {
-        setAdmin(data);
+        setAdmin(data.adminData || null);
+        return data.adminData || null;
       } else {
         setAdmin(null);
+        return null;
       }
     } catch (error) {
       console.error(
@@ -80,6 +114,7 @@ export function Authprovider({ children }) {
       );
 
       setAdmin(null);
+      return null;
     } finally {
       setAdminLoading(false);
     }
@@ -99,12 +134,23 @@ export function Authprovider({ children }) {
 
         report,
         setReport,
+        activeReportId,
+        selectReportId,
+        reportLoading,
+        reportError,
 
         reports,
         setReports,
+        reportsLoading,
+        reportsLoaded,
+        reportsError,
+        setReportsLoaded,
+        setReportsLoading,
+        setReportsError,
 
         getReport,
         admin,
+        setAdmin,
         adminLoading,
       }}
     >

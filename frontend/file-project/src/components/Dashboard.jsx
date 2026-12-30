@@ -17,6 +17,7 @@ import {
   FileCheck2,
   Search,
   ChevronRight,
+  Clock3,
 } from "lucide-react";
 import useAuth from "../authentication/hookcontroll";
 import { authContext } from "../authentication/authcontect.jsx";
@@ -64,13 +65,13 @@ export default function Dashboard() {
   const location = useLocation();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const { handleLogout, user, getReports } = useAuth();
-  const { report, reports } = useContext(authContext);
+  const { reports, reportsLoading, reportsLoaded, reportsError, setReportsLoaded } = useContext(authContext);
 
   useEffect(() => {
-    if (user && !report && reports.length === 0) {
-      getReports();
+    if (user && !reportsLoaded && !reportsLoading) {
+      getReports().catch(() => {});
     }
-  }, [getReports, report, reports.length, user]);
+  }, [getReports, reportsLoaded, reportsLoading, user]);
 
   const onLogoutClick = async () => {
     if (handleLogout) await handleLogout();
@@ -219,6 +220,7 @@ export default function Dashboard() {
                     src={user.data.profileImage}
                     alt={userName}
                     className="h-full w-full object-cover"
+                    onError={(event) => { event.currentTarget.style.display = "none"; }}
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-zinc-400">
@@ -304,6 +306,33 @@ export default function Dashboard() {
                   </div>
                 </div>
               </div>
+
+              {/* Previous resume results */}
+              <section className="rounded-xl border border-zinc-800 bg-zinc-900/30 p-5 sm:p-6">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-semibold text-white">Previous resume results</h3>
+                    <p className="mt-1 text-xs text-zinc-500">Open a saved analysis to review its score and skill gaps.</p>
+                  </div>
+                  <Clock3 size={18} className="shrink-0 text-zinc-500" />
+                </div>
+                {reportsLoading ? (
+                  <div className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950/60 px-4 py-5 text-xs text-zinc-400"><span className="h-4 w-4 animate-spin rounded-full border-2 border-zinc-700 border-t-zinc-200" /> Loading your saved results…</div>
+                ) : reports.length ? (
+                  <div className="divide-y divide-zinc-800 rounded-lg border border-zinc-800 bg-zinc-950/40">
+                    {reports.slice(0, 5).map((item) => (
+                      <Link key={item._id} to={`/dashboard/matchscore?report=${encodeURIComponent(item._id)}`} className="flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-zinc-900/80">
+                        <div className="min-w-0"><p className="truncate text-sm font-medium text-zinc-200">{item.title || "Resume analysis"}</p><p className="mt-1 text-xs text-zinc-500">{item.createdAt ? new Date(item.createdAt).toLocaleDateString() : "Saved result"}</p></div>
+                        <span className="shrink-0 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-zinc-300">{Number(item.matchScore || 0)}%</span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : reportsError ? (
+                  <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-4 py-4 text-xs text-red-300"><p>{reportsError}</p><button type="button" onClick={() => { setReportsLoaded(false); getReports().catch(() => {}); }} className="mt-3 rounded-md border border-red-500/20 px-3 py-1.5 font-medium hover:bg-red-500/10">Try again</button></div>
+                ) : (
+                  <p className="rounded-lg border border-zinc-800 bg-zinc-950/40 px-4 py-5 text-xs text-zinc-500">{reportsLoaded ? "Your saved resume results will appear here after your first analysis." : "Loading your saved results…"}</p>
+                )}
+              </section>
 
               {/* Quick Tools */}
               <div>

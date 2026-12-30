@@ -3,18 +3,19 @@ import {
   CalendarDays,
   Check,
   Target,
+  Loader2,
 } from "lucide-react";
 import { authContext } from "../authentication/authcontect.jsx";
 
 export default function PreparationPlan() {
-  const { report, getReport } = useContext(authContext);
+  const { report, getReport, reportLoading, reportError } = useContext(authContext);
 
   useEffect(() => {
     async function fetchReport() {
       await getReport();
     }
 
-    fetchReport();
+    fetchReport().catch(() => {});
   }, [getReport]);
 
   const rawPreparationPlan = report?.preparationPlan || [];
@@ -38,6 +39,9 @@ export default function PreparationPlan() {
   const progressPercent = totalTasks
     ? Math.round((completedCount / totalTasks) * 100)
     : 0;
+
+  if (reportLoading) return <div className="flex min-h-64 items-center justify-center gap-2 text-sm text-zinc-400"><Loader2 size={17} className="animate-spin"/>Loading your preparation plan…</div>;
+  if (reportError) return <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 p-5 text-sm text-red-300">{reportError}</div>;
 
   return (
     <div className="space-y-8 text-zinc-100">

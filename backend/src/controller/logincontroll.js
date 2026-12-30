@@ -15,12 +15,19 @@ async function UserLogin(req, res) {
     }
 
     // Find user
-    const user = await connect.findOne({ email });
+    const user = await connect.findOne({ email: email.trim().toLowerCase() });
 
     if (!user) {
       return res.status(404).json({
         success: false,
         message: "User Not Found",
+      });
+    }
+
+    if (user.isBlocked) {
+      return res.status(403).json({
+        success: false,
+        message: "This account has been blocked. Contact an administrator.",
       });
     }
 

@@ -14,6 +14,9 @@ import PreparationPlan from "../src/dashboard/PreparationPlan.jsx";
 import Profile from "./dashboard/Profile.jsx";
 import UpdateProfile from "./dashboard/Update.jsx";
 import AdminLogin from "./Admin/AdminLogin.jsx";
+import AdminDashboard from "./Admin/dashboardAdmin.jsx";
+import AdminProtect from "./protective/AdminProtect.jsx";
+import ForgotPassword from "./page/ForgotPassword.jsx";
 
 const Home = lazy(() => import("./components/Home.jsx"));
 const Login = lazy(() => import("./page/login.jsx"));
@@ -30,16 +33,17 @@ export default function App() {
 
   // Wait until auth check completes
   if (authLoading) {
-    return <LoadingPage />;
+    return <LoadingPage message="Checking your session..." />;
   }
 
   return (
     <>
-      <Suspense fallback={<LoadingPage />}>
+      <Suspense fallback={<LoadingPage message="Loading page..." />}>
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/signup" element={<Register />} />
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
@@ -69,6 +73,7 @@ export default function App() {
           {/* admin Login  */}
 
           <Route path="/admin_login" element={<AdminLogin/>}/>
+          <Route path="/admin" element={<AdminProtect><AdminDashboard /></AdminProtect>} />
 
           {/* 404 */}
           <Route path="*" element={<NotFound />} />

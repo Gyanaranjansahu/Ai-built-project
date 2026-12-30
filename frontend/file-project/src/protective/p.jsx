@@ -7,7 +7,7 @@ const Protect = ({ children }) => {
   const { user, authLoading } = useContext(authContext);
 
   if (authLoading) {
-    return <LoadingPage />;
+    return <LoadingPage message="Checking your session..." />;
   }
 
   if (!user) {

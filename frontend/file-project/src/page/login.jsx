@@ -149,6 +149,8 @@ function Login() {
             </button>
           </form>
 
+          <div className="mt-4 text-right"><Link to="/forgot-password" className="text-xs text-zinc-400 hover:text-white">Forgot password?</Link></div>
+
           <p className="mt-6 text-center text-xs text-zinc-500">
             Don&apos;t have an account?{" "}
             <Link

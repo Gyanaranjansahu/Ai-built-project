@@ -72,6 +72,7 @@ const Profile = () => {
                   src={userData.profileImage}
                   alt={userData?.name || "Profile"}
                   className="h-full w-full object-cover"
+                  onError={(event) => { event.currentTarget.style.display = "none"; }}
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-zinc-500">

@@ -145,7 +145,7 @@ async function getAllInterview(req, res) {
   try {
     const interviewReports = await interviewReportModel
       .find({ userId: req.user.id })
-      .sort({ createdAt: -1 }).select("-resume -matchScore -technicalQuestions -behavioralQuestions -preparationPlan")
+      .sort({ createdAt: -1 }).select("-resume  -technicalQuestions -behavioralQuestions -preparationPlan")
 
     return res.status(200).json({
       success: true,

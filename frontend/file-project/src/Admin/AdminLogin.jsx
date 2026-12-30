@@ -1,184 +1,29 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Eye, EyeOff, Mail, Lock, ShieldCheck } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { login } from "../authentication/api.control";
+import { authContext } from "../authentication/authcontect";
+import { useContext } from "react";
 
-const AdminLogin = () => {
-  const [showPassword, setShowPassword] = useState(false);
-
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+export default function AdminLogin() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+  const { refreshUser, refreshAdmin } = useContext(authContext);
+  const submit = async (event) => {
+    event.preventDefault(); setLoading(true); setError("");
+    try {
+      await login({ email: email.trim(), password });
+      const [account, adminAccount] = await Promise.all([refreshUser(), refreshAdmin()]);
+      if (account?.data?.role !== "admin" || !adminAccount) {
+        throw new Error("This account does not have administrator access.");
+      }
+      navigate("/admin", { replace: true });
+    } catch (err) { setError(err.response?.data?.message || err.response?.data?.text || err.message || "Unable to sign in."); }
+    finally { setLoading(false); }
   };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    console.log(formData);
-  };
-
-  return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
-
-      <div className="w-full max-w-md">
-
-        {/* Login Card */}
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 sm:p-8">
-
-          {/* Logo / Heading */}
-          <div className="text-center mb-8">
-
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-blue-600 text-white">
-              <ShieldCheck size={30} />
-            </div>
-
-            <h1 className="text-2xl font-bold text-gray-900">
-              Admin Login
-            </h1>
-
-            <p className="mt-2 text-sm text-gray-500">
-              Login to access your admin dashboard
-            </p>
-
-          </div>
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
-
-            {/* Email */}
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-2 block text-sm font-medium text-gray-700"
-              >
-                Email Address
-              </label>
-
-              <div className="relative">
-
-                <Mail
-                  size={19}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-                />
-
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="admin@example.com"
-                  required
-                  className="
-                    w-full rounded-lg border border-gray-300
-                    bg-white py-3 pl-10 pr-4
-                    text-sm text-gray-900
-                    outline-none
-                    transition
-                    focus:border-blue-500
-                    focus:ring-2
-                    focus:ring-blue-100
-                  "
-                />
-
-              </div>
-            </div>
-
-            {/* Password */}
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-medium text-gray-700"
-              >
-                Password
-              </label>
-
-              <div className="relative">
-
-                <Lock
-                  size={19}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-                />
-
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="Enter your password"
-                  required
-                  className="
-                    w-full rounded-lg border border-gray-300
-                    bg-white py-3 pl-10 pr-12
-                    text-sm text-gray-900
-                    outline-none
-                    transition
-                    focus:border-blue-500
-                    focus:ring-2
-                    focus:ring-blue-100
-                  "
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="
-                    absolute right-3 top-1/2
-                    -translate-y-1/2
-                    text-gray-400
-                    hover:text-gray-600
-                  "
-                >
-                  {showPassword ? (
-                    <EyeOff size={19} />
-                  ) : (
-                    <Eye size={19} />
-                  )}
-                </button>
-
-              </div>
-            </div>
-
-            {/* Login Button */}
-            <button
-              type="submit"
-              className="
-                w-full rounded-lg
-                bg-blue-600
-                py-3
-                text-sm font-semibold text-white
-                transition
-                hover:bg-blue-700
-                active:scale-[0.99]
-                focus:outline-none
-                focus:ring-2
-                focus:ring-blue-300
-                focus:ring-offset-2
-              "
-            >
-              Login
-            </button>
-
-          </form>
-
-          {/* Footer */}
-          <p className="mt-6 text-center text-xs text-gray-400">
-            Secure Admin Portal
-          </p>
-
-        </div>
-
-      </div>
-    </div>
-  );
-};
-
-export default AdminLogin;
+  return <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-12"><section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-xl sm:p-9"><Link to="/" className="text-sm text-slate-500 hover:text-slate-900">← Return to site</Link><div className="mb-7 mt-7 text-center"><div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-white"><ShieldCheck size={28}/></div><h1 className="text-2xl font-bold text-slate-900">Admin sign in</h1><p className="mt-2 text-sm text-slate-500">Sign in with an administrator account.</p></div><form onSubmit={submit} className="space-y-4"><label className="block text-xs font-semibold text-slate-600">Email address<span className="relative mt-2 block"><Mail size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input required type="email" autoComplete="username" value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="admin@example.com" className="w-full rounded-lg border border-slate-200 py-3 pl-10 pr-3 text-sm outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"/></span></label><label className="block text-xs font-semibold text-slate-600">Password<span className="relative mt-2 block"><Lock size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"/><input required type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e)=>setPassword(e.target.value)} placeholder="Your password" className="w-full rounded-lg border border-slate-200 py-3 pl-10 pr-11 text-sm outline-none focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10"/><button type="button" onClick={()=>setShow(!show)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">{show ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span></label>{error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">{error}</p>}<button disabled={loading} className="w-full rounded-lg bg-slate-900 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60">{loading ? "Signing in…" : "Sign in to admin"}</button></form><p className="mt-6 text-center text-xs text-slate-400">Administrator access is verified by the server.</p></section></main>;
+}

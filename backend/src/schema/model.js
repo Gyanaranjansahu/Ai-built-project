@@ -28,13 +28,17 @@ const userSchema = new mongoose.Schema(
     ,
     profileImage: {
       type: String,
-      default: "https://res.cloudinary.com/xe0gnpw8/image/upload/v1698234567/default-profile-image.png"
+      default: ""
     },
     role: {
       type: String,
       enum: ["user", "admin"],
       default: "user"
     }
+    ,isBlocked: {
+    type: Boolean,
+    default: false
+}
   },
   {
     timestamps: true // Automatically adds createdAt and updatedAt fields

@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 import blacklist from "../schema/blacklistSchema.js";
+import User from "../schema/model.js";
 
 dotenv.config();
 
@@ -26,6 +27,14 @@ const checkAuth = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         text: "Token has been blacklisted",
+      });
+    }
+
+    const account = await User.findById(decoded.id).select("isBlocked");
+    if (!account || account.isBlocked) {
+      return res.status(403).json({
+        success: false,
+        message: account ? "This account has been blocked" : "Account not found",
       });
     }
 

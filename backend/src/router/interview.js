@@ -9,7 +9,7 @@ function uploadResume(req,res,next){
     upload.single("resume")(req,res,(error)=>{
         if(error){
             return res.status(400).json({
-                message:error.message || "resume upload failed"
+                message:error.message || "Resume upload failed"
             })
         }
         next()

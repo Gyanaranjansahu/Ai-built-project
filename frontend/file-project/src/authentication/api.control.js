@@ -152,6 +152,7 @@ export async function getLatestInterviewReport() {
     const { data } = await api.get("/api/interview/latest");
     return data;
   } catch (error) {
+    if (error.response?.status === 404) return null;
     handleError(error);
   }
 }
@@ -215,6 +216,62 @@ export async function getAdmin() {
 
     console.error("Get admin failed:", error.response?.data || error.message);
     throw error;
+  }
+}
+
+export async function requestPasswordOtp(email) {
+  try {
+    const { data } = await api.post("/api/auth/forgetPassword", { email });
+    toast.success(data?.message || "Verification code sent");
+    return data;
+  } catch (error) {
+    handleError(error);
+  }
+}
+
+export async function verifyPasswordOtp({ email, otp }) {
+  try {
+    const { data } = await api.post("/api/auth/verifyOtp", { email, otp });
+    toast.success(data?.message || "Code verified");
+    return data;
+  } catch (error) {
+    handleError(error);
+  }
+}
+
+export async function resetPassword({ email, newPassword, confirmPassword, resetToken }) {
+  try {
+    const { data } = await api.post("/api/auth/resetPassword", { email, newPassword, confirmPassword }, {
+      headers: { Authorization: `Bearer ${resetToken}` },
+    });
+    toast.success(data?.message || "Password updated");
+    return data;
+  } catch (error) {
+    handleError(error);
+  }
+}
+
+export async function getAdminStats() {
+  const [activity, averageAts, totalAnalysis] = await Promise.all([
+    api.get("/api/admin/activity"),
+    api.get("/api/admin/average-ats"),
+    api.get("/api/admin/total-analysis"),
+  ]);
+  return { ...activity.data, ...averageAts.data, ...totalAnalysis.data };
+}
+
+export async function getAdminUsers() {
+  const { data } = await api.get("/api/admin/users");
+  return data;
+}
+
+export async function setAdminUserBlocked(userId, isBlocked) {
+  try {
+    const { data } = await api.patch(`/api/admin/users/${userId}/block`, { isBlocked });
+    toast.success(data?.message || (isBlocked ? "User blocked" : "User unblocked"));
+    return data;
+  } catch (error) {
+    handleError(error);
   }
 }
 

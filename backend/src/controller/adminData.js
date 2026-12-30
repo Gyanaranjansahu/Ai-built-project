@@ -20,6 +20,7 @@ export default async function getAdmin(req, res) {
 
     // Find admin
     const adminData = await connect.findOne({
+      _id: req.user.id,
       role: "admin",
     }).select("-password");
 
